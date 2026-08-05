@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    // Only for the globals the platform provides (`structuredClone`, `console`
+    // in the scenario runner). ADR-0001 keeps the engine free of I/O, and the
+    // lint rule blocks any actual node import.
+    "types": ["node"]
+  },
+  "include": ["src", "scenarios"]
+}
