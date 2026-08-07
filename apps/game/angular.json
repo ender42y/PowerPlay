@@ -42,7 +42,13 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/app.routes.ts",
+                  "with": "src/app/app.routes.prod.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,
@@ -54,6 +60,13 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "@powerplay/engine"
+              ]
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "game:build:production"

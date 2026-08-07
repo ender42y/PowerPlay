@@ -1,0 +1,151 @@
+/* The three tiers keep one colour everywhere in the Bench: deeper is worse. */
+:host {
+  --local: #2f9e5e;
+  --network: #c68a1c;
+  --market: #c0392b;
+  display: block;
+}
+
+.forecast {
+  border: 1px solid #d5d5d5;
+  padding: 0.75rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+h4 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0;
+}
+
+.summary dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+}
+
+.summary dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.unfinished {
+  color: var(--market);
+}
+
+.warning {
+  margin: 0.5rem 0 0;
+  padding: 0.4rem 0.5rem;
+  background: #fdf0ee;
+  border-left: 3px solid var(--market);
+  font-size: 0.85rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.35rem 0.4rem;
+  border-top: 1px solid #eee;
+  vertical-align: top;
+}
+
+thead th {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+  border-top: 0;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.short {
+  color: var(--market);
+  font-size: 0.75rem;
+  margin-left: 0.3rem;
+}
+
+.bar {
+  display: flex;
+  height: 0.65rem;
+  min-width: 8rem;
+  background: #f0f0f0;
+  overflow: hidden;
+}
+
+.seg {
+  display: block;
+  height: 100%;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.72rem;
+  color: #555;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.25rem;
+}
+
+.tier-local {
+  background: var(--local);
+}
+.tier-network {
+  background: var(--network);
+}
+.tier-market {
+  background: var(--market);
+}
+
+dd.tier-local {
+  background: none;
+  color: var(--local);
+}
+dd.tier-network {
+  background: none;
+  color: var(--network);
+}
+dd.tier-market {
+  background: none;
+  color: var(--market);
+}
+
+.empty {
+  color: #777;
+  font-style: italic;
+}

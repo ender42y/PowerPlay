@@ -1,0 +1,187 @@
+<article class="bench">
+  <header class="topbar">
+    <div>
+      <h1>Bench</h1>
+      <p class="sub">Phase 0 fixture · ruleset {{ store.ruleset.version }} · dev only</p>
+    </div>
+    <dl class="clock">
+      <div>
+        <dt>Elapsed</dt>
+        <dd>{{ elapsed() }}</dd>
+      </div>
+      <div>
+        <dt>Tick</dt>
+        <dd>{{ store.tick() }}</dd>
+      </div>
+      <div>
+        <dt>Credits</dt>
+        <dd>{{ credits() }}</dd>
+      </div>
+    </dl>
+  </header>
+
+  @if (store.lastError(); as error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+
+  <section class="panel">
+    <h2>Time warp</h2>
+    <div class="warp">
+      <label for="warp">Step: <strong>{{ warpStep().label }}</strong></label>
+      <input
+        id="warp"
+        type="range"
+        min="0"
+        [max]="warpSteps.length - 1"
+        step="1"
+        [value]="warpIndex()"
+        (input)="onWarpIndex($any($event.target).value)"
+      />
+      <button type="button" (click)="warp()">Advance {{ warpStep().label }}</button>
+      <span class="quick">
+        @for (step of warpSteps; track step.label) {
+          <button type="button" class="ghost" (click)="warpBy(step.ticks)">+{{ step.label }}</button>
+        }
+      </span>
+      <button type="button" class="ghost danger" (click)="reset()">Reset fixture</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Commission</h2>
+    <div class="controls">
+      <label>
+        System
+        <select [value]="selectedSystemId()" (change)="selectedSystemId.set($any($event.target).value)">
+          @for (system of store.systems(); track system.id) {
+            <option [value]="system.id">{{ system.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Build type
+        <select [value]="selectedTypeId()" (change)="selectedTypeId.set($any($event.target).value)">
+          @for (type of buildTypes; track type.id) {
+            <option [value]="type.id">{{ type.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Forecast horizon
+        <select [value]="horizonIndex()" (change)="onHorizonIndex($any($event.target).value)">
+          @for (horizon of horizons; track horizon.label; let i = $index) {
+            <option [value]="i">{{ horizon.label }}</option>
+          }
+        </select>
+      </label>
+
+      <p class="best-case">Best case <strong>{{ bestCase() }}</strong> — a floor, not a promise.</p>
+
+      <button type="button" [disabled]="!canCommission()" (click)="commission()">
+        Commission
+      </button>
+    </div>
+
+    @if (problem(); as why) {
+      <p class="refused">{{ why }}</p>
+    }
+
+    <app-forecast-view [forecast]="preview().forecast" [heading]="previewHeading()" />
+  </section>
+
+  <section class="panel">
+    <h2>Under construction ({{ inFlight().length }})</h2>
+    @for (entry of inFlight(); track entry.build.id) {
+      <div class="build">
+        <div class="build-head">
+          <strong>{{ entry.heading }}</strong>
+          <span class="badge tier-{{ tierKeyOf(entry.build) }}">{{ tierOf(entry.build) }}</span>
+          <span class="pct">{{ entry.progress.toFixed(0) }}%</span>
+        </div>
+        <div class="progress"><span [style.width.%]="entry.progress"></span></div>
+        <app-forecast-view [forecast]="entry.forecast" heading="Forecast from here" />
+      </div>
+    } @empty {
+      <p class="empty">Nothing under construction.</p>
+    }
+  </section>
+
+  @if (completed().length > 0) {
+    <section class="panel">
+      <h2>Completed ({{ completed().length }})</h2>
+      <table class="plain">
+        <thead>
+          <tr>
+            <th scope="col">Build</th>
+            <th scope="col" class="num">Took</th>
+            <th scope="col" class="num">Credits spent</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of completed(); track $index) {
+            <tr>
+              <th scope="row">{{ entry.heading }}</th>
+              <td class="num">{{ entry.took }}</td>
+              <td class="num">{{ entry.spent }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  <section class="panel">
+    <h2>Network</h2>
+    <div class="systems">
+      @for (row of systemRows(); track row.system.id) {
+        <div class="system">
+          <h3>
+            {{ row.system.name }}
+            <span class="slots">{{ row.used }}/{{ row.system.buildSlots }} Slots</span>
+          </h3>
+          <table class="plain">
+            <thead>
+              <tr>
+                <th scope="col">Commodity</th>
+                <th scope="col" class="num">Production</th>
+                <th scope="col" class="num">Stock</th>
+                <th scope="col">Toward cap</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (stock of row.stock; track stock.name) {
+                <tr>
+                  <th scope="row">{{ stock.name }}</th>
+                  <td class="num">{{ stock.production }}/tick</td>
+                  <td class="num">{{ stock.stock }} / {{ stock.cap }}</td>
+                  <td>
+                    <div class="progress thin" [class.full]="stock.atCap">
+                      <span [style.width.%]="stock.percent"></span>
+                    </div>
+                    @if (stock.atCap) {
+                      <span class="note">at cap — producing Overflow</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>
+      Raw state
+      <button type="button" class="ghost" (click)="showRawState.set(!showRawState())">
+        {{ showRawState() ? 'Hide' : 'Show' }}
+      </button>
+    </h2>
+    @if (showRawState()) {
+      <pre class="raw">{{ rawState() }}</pre>
+    }
+  </section>
+</article>

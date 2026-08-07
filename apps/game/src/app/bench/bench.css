@@ -1,0 +1,299 @@
+/* Ugly on purpose (ROADMAP) — legible beats pretty. */
+:host {
+  --local: #2f9e5e;
+  --network: #c68a1c;
+  --market: #c0392b;
+  display: block;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1rem;
+  color: #222;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 2px solid #222;
+  padding-bottom: 0.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: #666;
+}
+
+.clock {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.clock dt {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+}
+
+.clock dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  margin-top: 1.25rem;
+}
+
+h2 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #444;
+  margin: 0 0 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+h3 {
+  font-size: 0.9rem;
+  margin: 0 0 0.35rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.warp,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.controls label,
+.warp label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.75rem;
+  color: #555;
+}
+
+.warp label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+input[type='range'] {
+  width: 12rem;
+}
+
+select,
+button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #999;
+  background: #fff;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: #222;
+  color: #fff;
+  border-color: #222;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ghost {
+  background: #fff;
+  color: #222;
+  border-color: #999;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.78rem;
+}
+
+.danger {
+  border-color: var(--market);
+  color: var(--market);
+}
+
+.quick {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.best-case {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #555;
+}
+
+.error {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.6rem;
+  background: #fdf0ee;
+  border-left: 3px solid var(--market);
+  font-size: 0.85rem;
+}
+
+/* A rules refusal, not a fault — the Architect is meant to read this and pick again. */
+.refused {
+  margin: 0.5rem 0 0;
+  padding: 0.4rem 0.5rem;
+  background: #fdf7e8;
+  border-left: 3px solid var(--network);
+  font-size: 0.82rem;
+}
+
+.build {
+  border: 1px solid #ddd;
+  padding: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.build-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.badge {
+  font-size: 0.68rem;
+  color: #fff;
+  padding: 0.1rem 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.badge.tier-none {
+  background: #999;
+}
+.badge.tier-local {
+  background: var(--local);
+}
+.badge.tier-network {
+  background: var(--network);
+}
+.badge.tier-market {
+  background: var(--market);
+}
+
+.pct {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.progress {
+  height: 0.5rem;
+  background: #eee;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: #2f6fb0;
+}
+
+.progress.thin {
+  height: 0.4rem;
+  min-width: 6rem;
+  margin: 0;
+}
+
+.progress.full span {
+  background: var(--network);
+}
+
+.systems {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 0.75rem;
+}
+
+.system {
+  border: 1px solid #ddd;
+  padding: 0.6rem;
+}
+
+.slots {
+  font-size: 0.72rem;
+  color: #666;
+  font-weight: 400;
+}
+
+table.plain {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+table.plain th,
+table.plain td {
+  text-align: left;
+  padding: 0.3rem 0.35rem;
+  border-top: 1px solid #eee;
+  vertical-align: middle;
+}
+
+table.plain thead th {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+  border-top: 0;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.note {
+  font-size: 0.7rem;
+  color: var(--network);
+}
+
+.empty {
+  color: #777;
+  font-style: italic;
+  font-size: 0.85rem;
+}
+
+.raw {
+  max-height: 22rem;
+  overflow: auto;
+  background: #1c1c1c;
+  color: #d8d8d8;
+  padding: 0.6rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+app-forecast-view {
+  margin-top: 0.6rem;
+}

@@ -1,0 +1,82 @@
+@if (forecast(); as f) {
+  <section class="forecast">
+    <header>
+      <h4>{{ heading() }}</h4>
+      <dl class="summary">
+        <div>
+          <dt>Completes in</dt>
+          <dd [class.unfinished]="unfinished()">{{ completesIn() }}</dd>
+        </div>
+        <div>
+          <dt>Deepest tier</dt>
+          <dd class="tier-{{ f.deepestTier ?? 'none' }}">{{ deepestTier() }}</dd>
+        </div>
+        <div>
+          <dt>Credits</dt>
+          <dd>{{ totalCredits() }}</dd>
+        </div>
+        <div>
+          <dt>Tier changes</dt>
+          <dd>{{ tierChanges() }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    @if (unfinished()) {
+      <p class="warning">
+        Does not complete within the {{ horizon() }} horizon — the Manifest is outrunning its supply.
+      </p>
+    }
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Commodity</th>
+          <th scope="col" class="num">Outstanding</th>
+          <th scope="col" class="num">Sourced</th>
+          <th scope="col">Where from</th>
+          <th scope="col" class="num">Credits</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.name) {
+          <tr>
+            <th scope="row">{{ row.name }}</th>
+            <td class="num">{{ row.required }}</td>
+            <td class="num">
+              {{ row.sourced }}
+              @if (row.shortfall > 0) {
+                <span class="short" title="Not supplied inside the horizon">
+                  −{{ row.shortfallText }}
+                </span>
+              }
+            </td>
+            <td>
+              <div class="bar" role="img" [attr.aria-label]="'Sourcing split for ' + row.name">
+                @for (share of row.shares; track share.tier) {
+                  @if (share.percent > 0) {
+                    <span
+                      class="seg tier-{{ share.tier }}"
+                      [style.width.%]="share.percent"
+                      [title]="share.label + ': ' + share.unitsText + ' units'"
+                    ></span>
+                  }
+                }
+              </div>
+              <ul class="legend">
+                @for (share of row.shares; track share.tier) {
+                  @if (share.units > 0) {
+                    <li><i class="swatch tier-{{ share.tier }}"></i>{{ share.label }}</li>
+                  }
+                }
+              </ul>
+            </td>
+            <td class="num">{{ row.credits }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+} @else {
+  <p class="empty">No Forecast — pick a System and a Build type.</p>
+}
