@@ -62,6 +62,15 @@ export const PHASE_0_RULESET: Ruleset = {
     ratePerTick: 2,
     priceFactor: 1.6,
   },
+
+  // Deliberately 1.0, which is what Overflow already fetched — introducing the
+  // lever is not the same act as pulling it, and at 1.0 every existing action
+  // log replays to the identical state, so no version bump and no checkpoint
+  // (ADR-0003). The balance decision this exists for is still open; see
+  // docs/phase-0-findings.md and `npm run scenarios` for what each value buys.
+  overflow: {
+    priceFactor: 1,
+  },
 };
 
 export function commodity(ruleset: Ruleset, id: CommodityId): Commodity {
@@ -99,4 +108,9 @@ export function marketPrice(ruleset: Ruleset, id: CommodityId): number {
 /** Credits per unit of haulage when another of the Architect's Systems supplies it. */
 export function networkPrice(ruleset: Ruleset, id: CommodityId): number {
   return commodity(ruleset, id).averagePrice * ruleset.networkSupply.priceFactor;
+}
+
+/** Credits per unit when production arrives at a full Stock and is sold. */
+export function overflowPrice(ruleset: Ruleset, id: CommodityId): number {
+  return commodity(ruleset, id).averagePrice * ruleset.overflow.priceFactor;
 }

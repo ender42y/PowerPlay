@@ -15,7 +15,7 @@ export type CommodityAmounts = Partial<Record<CommodityId, number>>;
 export interface Commodity {
   readonly id: CommodityId;
   readonly name: string;
-  /** The galactic average price. Overflow sells at this; the Open Market charges above it. */
+  /** The galactic average price. Every tier's price is a multiple of this one. */
   readonly averagePrice: number;
   readonly stockCap: number;
 }
@@ -87,6 +87,19 @@ export interface Ruleset {
     /** Units per tick the market will deliver to one Build for one Commodity. */
     readonly ratePerTick: number;
     /** Purchase price as a multiple of the Commodity's average price. */
+    readonly priceFactor: number;
+  };
+  readonly overflow: {
+    /**
+     * What Overflow fetches, as a fraction of the Commodity's average price.
+     *
+     * The rate at which an absent Architect banks Credits is this number times
+     * production, and nothing else bounds it — the offline clamp bounds the
+     * *window*, not the rate inside it (ADR-0006, docs/phase-0-findings.md).
+     * This is therefore the lever on whether absence out-earns play, and the
+     * spread against `openMarket.priceFactor` is what stops idling and buying
+     * from beating building.
+     */
     readonly priceFactor: number;
   };
 }

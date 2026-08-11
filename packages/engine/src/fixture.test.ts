@@ -22,8 +22,15 @@ describe('the Phase 0 ruleset', () => {
   });
 
   it('prices the Open Market above the price Overflow sells at', () => {
-    expect(ruleset.openMarket.priceFactor).toBeGreaterThan(1);
+    // The spread is the point: buying back what you sold must lose you Credits,
+    // or absence and repurchase is free. Now that Overflow has a factor of its
+    // own this can be said directly instead of assuming it sells at 1.0.
+    expect(ruleset.openMarket.priceFactor).toBeGreaterThan(ruleset.overflow.priceFactor);
     expect(ruleset.networkSupply.priceFactor).toBeLessThan(ruleset.openMarket.priceFactor);
+    // Kept absolute as well, because the spread alone goes slack the moment
+    // Overflow drops below 1.0: a market selling under the galactic average
+    // every other tier is priced against would satisfy the comparison above.
+    expect(ruleset.openMarket.priceFactor).toBeGreaterThan(1);
   });
 
   it('advances in one-minute ticks', () => {

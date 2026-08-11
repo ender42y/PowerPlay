@@ -26,16 +26,39 @@ within **32 hours**, and from then on every System converts its entire productio
 unopposed for the rest of the fortnight. The clamp bounds the window but nothing bounds the rate
 inside it.
 
-Per ADR-0006 the lever is **Open Market pricing, not the clamp**. Options, cheapest first:
+ADR-0006 rules out the clamp, which leaves the buy price and the sell price. **They are not
+interchangeable, and the sweep in `npm run scenarios` shows why.**
 
-- Raise `openMarket.priceFactor` well above `1.6`, so Overflow sold at average price buys markedly
-  less than it cost to make. This is a one-constant change and directly targets the exploit.
-- Sell Overflow below the galactic average — a haulage or brokerage cut on automatic sales.
-- Reconsider the Phase 0 caps. These are hardcoded per Commodity for now; in v1 they come from
-  Development Level, which is the real brake and is not in this fixture.
+**The buy price cannot carry this alone.** Overflow income does not depend on `openMarket.priceFactor`,
+so closing a 31.6× gap from that side means charging **50.5×** the galactic average — for the tier
+whose whole job is guaranteeing a Build never fully stalls, and billing it to the Architect who is
+present rather than the one who is absent. An earlier draft of this document listed it as the cheapest
+option; that was wrong, and the scenario now asserts the required multiple so the claim stays honest.
 
-Not yet acted on: this is a fixture, not a game opening, and the honest v1 answer depends on
-Development Level's cap curve. Recorded here so the Demo does not ship without a decision.
+**The sell price is the lever.** `overflow.priceFactor` (added 2026-08-07, currently `1.0` — what
+Overflow has always fetched, so nothing is rebalanced yet) moves the outcome proportionally:
+
+| Overflow factor | Banked in 14 days | Orbital Yards | Days per Yard |
+|---|---|---|---|
+| 1.00 | 3,299,280 Cr | 31.6× | 0.4 |
+| 0.50 | 1,649,640 Cr | 15.8× | 0.9 |
+| 0.25 | 824,820 Cr | 7.9× | 1.8 |
+| 0.10 | 329,928 Cr | 3.2× | 4.4 |
+| 0.05 | 164,964 Cr | 1.6× | 8.9 |
+| 0.00 | 0 Cr | 0.0× | never |
+
+It also touches nothing else: the Open Market keeps its supply role, and the active Architect is not
+taxed for playing. Phase 2 wants Overflow to have an explicit destination rather than a hardcoded
+sale (ROADMAP), so this constant is owed regardless of the balance question.
+
+The third option remains **the caps** — hardcoded per Commodity here, but coming from Development
+Level in v1, which is the real brake and is not in this fixture.
+
+**Still undecided: which factor.** For scale, the Orbital Yard's best case is 8 hours of supply, and
+at `1.0` an absence buys one in under half a day of doing nothing. The honest v1 answer depends on
+Development Level's cap curve, but a provisional number does not — and the Demo cannot ship without
+one, because `replay` refuses a log from another ruleset version and there is no checkpoint to
+migrate across, so the first friend to open the Demo freezes this decision for the duration.
 
 ## 2. Does the cascade re-tier legibly, or does it thrash?
 

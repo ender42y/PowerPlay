@@ -4,13 +4,27 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 ## Development server
 
-To start a local development server, run:
+From the repo root:
+
+```bash
+npm start
+```
+
+Or from this directory (`apps/game`):
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files — including changes to `packages/engine`, whose TypeScript source is consumed directly through the workspace symlink (ADR-0001).
+
+> **`ng serve` only works from `apps/game`.** `angular.json` lives here, not at the repo root, so
+> running `ng` commands from the root fails with *"This command is not available when running the
+> Angular CLI outside a workspace."* That is the expected layout, not a broken install — use
+> `npm start` / `npm run build` from the root, which delegate into this workspace.
+>
+> On Windows, run `ng` from **PowerShell**. The global `ng` shim is mangled under Git Bash and fails
+> with `node/bin/node: line 1: This: command not found`.
 
 ## Code scaffolding
 
@@ -33,6 +47,8 @@ To build the project run:
 ```bash
 ng build
 ```
+
+(Or `npm run build` from the repo root, which builds every workspace that defines a build script.)
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 

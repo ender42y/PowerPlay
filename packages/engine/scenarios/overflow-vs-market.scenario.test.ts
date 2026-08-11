@@ -17,6 +17,18 @@ function marketCostOf(type: BuildType, rules: Ruleset): number {
   );
 }
 
+/** Credits an Architect who never opened the app banks over the clamp window. */
+function bankedOverAFortnight(rules: Ruleset): number {
+  const state = createPhase0State();
+  const opening = state.credits;
+  advanceTicks(state, rules, TWO_WEEKS_IN_TICKS);
+  return state.credits - opening;
+}
+
+function withOverflowFactor(priceFactor: number): Ruleset {
+  return { ...ruleset, overflow: { priceFactor } };
+}
+
 /**
  * ROADMAP experiment 1 — *does two weeks of Overflow accumulate enough Credits to
  * simply buy the next several Builds at market?* If so, absence is a strategy and
@@ -63,10 +75,97 @@ describe('two weeks of untouched Overflow', () => {
       [
         '',
         'VERDICT: absence is currently a strategy. A fortnight away buys tens of',
-        "Orbital Yards outright, so the supply game can be skipped by leaving. Per",
-        'ADR-0006 the lever is Open Market pricing, not the clamp — this fixture',
-        'reaches every Stock cap inside 32 hours and then prints Credits unopposed',
-        'for the rest of the fortnight.',
+        'Orbital Yards outright, so the supply game can be skipped by leaving.',
+        'This fixture reaches every Stock cap inside 32 hours and then prints',
+        'Credits unopposed for the rest of the fortnight: the clamp bounds the',
+        'window, and nothing bounds the rate inside it. Which of the two prices',
+        'to move is the open decision — see the sweep below.',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  /**
+   * Which price to move, and to what.
+   *
+   * ADR-0006 rules out the clamp, which leaves the buy price and the sell price.
+   * This run exists because those two are not interchangeable and the difference
+   * is not obvious from the rules alone.
+   */
+  it('prices an absence at each candidate Overflow factor', () => {
+    const yard = ruleset.buildTypes.find((type) => type.id === 'orbital-yard');
+    if (!yard) throw new Error('The Orbital Yard is what this run measures against.');
+    const yardCost = marketCostOf(yard, ruleset);
+
+    // Whatever the ruleset actually ships is always one of the rows, so this run
+    // can never describe a world the game is not in.
+    const shipping = ruleset.overflow.priceFactor;
+    const candidates = [...new Set([1, 0.5, 0.25, 0.1, 0.05, 0, shipping])].sort((a, b) => b - a);
+    const sweep = candidates.map((priceFactor) => {
+      const banked = bankedOverAFortnight(withOverflowFactor(priceFactor));
+      return { priceFactor, banked, yards: banked / yardCost };
+    });
+    const parity = sweep.find((entry) => entry.priceFactor === 1);
+    const current = sweep.find((entry) => entry.priceFactor === shipping);
+    if (!parity || !current) throw new Error('The sweep must cover both parity and the shipping factor.');
+
+    console.log('\nWhat a fortnight of absence is worth, by Overflow price factor\n');
+    console.log(
+      renderTable(
+        ['Overflow factor', 'Banked in 14 days', 'Orbital Yards', 'Days per Yard'],
+        sweep.map((entry) => [
+          `${round(entry.priceFactor, 2)}${entry.priceFactor === shipping ? ' <- shipping' : ''}`,
+          `${credits(entry.banked)} Cr`,
+          `${round(entry.yards)}x`,
+          // At the fortnight's own average rate — the early hours before the
+          // caps fill earn less, so this is a little pessimistic and never flattering.
+          entry.yards === 0 ? 'never' : round(14 / entry.yards),
+        ]),
+      ),
+    );
+
+    // The sell price is a real lever: it moves the outcome proportionally, all
+    // the way to zero. Absence earning nothing is a coherent (if severe) choice.
+    expect(parity.yards).toBeGreaterThan(30);
+    expect(sweep.at(-1)?.banked).toBe(0);
+    for (const [index, entry] of sweep.entries()) {
+      if (index === 0) continue;
+      expect(entry.banked).toBeLessThan(sweep[index - 1]?.banked ?? Infinity);
+    }
+
+    // The buy price is not, on its own. Measured from parity rather than from
+    // whatever ships, because this is the finding that motivated the lever and
+    // it must stay assertable after the lever is pulled. Overflow income does
+    // not depend on the market's factor, so closing the gap from that side alone
+    // means charging this multiple of the galactic average — for the tier whose
+    // whole job is guaranteeing a Build never fully stalls, and billing it to the
+    // Architect who is present rather than the one who is absent.
+    const marketFactorNeeded = (ruleset.openMarket.priceFactor * parity.banked) / yardCost;
+    expect(marketFactorNeeded).toBeGreaterThan(50);
+
+    console.log(
+      [
+        '',
+        `From parity, closing the gap from the buy side instead would need`,
+        `openMarket.priceFactor at ${round(marketFactorNeeded)}x the galactic average — it is ${round(
+          ruleset.openMarket.priceFactor,
+          2,
+        )}x — just`,
+        'to make a fortnight worth one Orbital Yard. That would price the Open',
+        'Market out of the supply role it exists for, and would charge the cost to',
+        'the Architect who plays. The sell price does the same work without',
+        'touching either — and phase 2 needs Overflow to have an explicit',
+        'destination regardless (ROADMAP).',
+        '',
+        shipping === 1
+          ? [
+              'STILL OPEN: which factor. The ruleset ships 1.0, which is what Overflow',
+              'has always fetched, so nothing has been rebalanced yet.',
+            ].join('\n')
+          : [
+              `SHIPPING: overflow.priceFactor is ${round(shipping, 2)}. A fortnight of absence`,
+              `banks ${credits(current.banked)} Cr — ${round(current.yards)} Orbital Yards.`,
+            ].join('\n'),
         '',
       ].join('\n'),
     );

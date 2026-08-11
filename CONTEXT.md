@@ -127,7 +127,7 @@ _Avoid_: Inventory, stockpile, storage
 
 **Overflow**:
 Production of a Commodity that occurs while its Stock is already at cap. Overflow is sold
-automatically at the galactic average price and becomes Credits.
+automatically and becomes Credits, at a fraction of the galactic average price set by the ruleset.
 _Avoid_: Surplus, excess, spillover
 
 **Credits**:
