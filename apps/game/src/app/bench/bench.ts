@@ -3,7 +3,7 @@ import { bestCaseTicks, freeSlots } from '@powerplay/engine';
 import type { BuildState, SystemState } from '@powerplay/engine';
 import { formatCredits, formatDuration, formatUnits, tierName } from '../format';
 import { GameStore } from '../state/game-store';
-import { ForecastView } from './forecast-view';
+import { ForecastView } from '../forecast/forecast-view';
 
 /** Time-warp steps, in ticks. One tick is one minute (ADR-0005). */
 const WARP_STEPS = [

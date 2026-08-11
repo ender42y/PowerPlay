@@ -1,8 +1,5 @@
-/* Ugly on purpose (ROADMAP) — legible beats pretty. */
+/* Ugly on purpose (ROADMAP) — legible beats pretty. Tier colours: styles.css. */
 :host {
-  --local: #2f9e5e;
-  --network: #c68a1c;
-  --market: #c0392b;
   display: block;
   font-family: ui-sans-serif, system-ui, sans-serif;
   max-width: 68rem;

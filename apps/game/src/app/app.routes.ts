@@ -17,5 +17,12 @@ export const routes: Routes = [
     loadComponent: () => import('./bench/bench').then((m) => m.Bench),
     title: 'Bench — PowerPlay',
   },
+  {
+    // The Demo as it will actually ship, reachable in development so it can be
+    // worked on. In a production build this is what `''` resolves to.
+    path: 'demo',
+    loadComponent: () => import('./demo/demo').then((m) => m.Demo),
+    title: 'PowerPlay',
+  },
   { path: '', pathMatch: 'full', redirectTo: 'bench' },
 ];

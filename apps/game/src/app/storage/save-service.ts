@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { PHASE_0_RULESET, replay } from '@powerplay/engine';
 import type { ActionLog, GameState, Ruleset } from '@powerplay/engine';
+import { CLOCK } from '../state/clock';
 import { SAVE_STORAGE } from './save-storage';
 
 export const SAVE_KEY = 'powerplay.save';
@@ -41,16 +42,36 @@ export type LoadOutcome =
 @Injectable({ providedIn: 'root' })
 export class SaveService {
   private readonly storage = inject(SAVE_STORAGE);
+  private readonly clock = inject(CLOCK);
   private readonly ruleset: Ruleset = PHASE_0_RULESET;
 
   /** Rejects if the write could not be performed — never reports a save that did not happen. */
   async save(log: ActionLog): Promise<void> {
+    await this.storage.write(SAVE_KEY, this.serialize(log));
+  }
+
+  /**
+   * The save file as text — what `save` writes, and what an export hands to the
+   * Architect. One formatter for both, so an exported save is byte-for-byte a
+   * save rather than a second format that only looks like one.
+   */
+  serialize(log: ActionLog): string {
     const file: SaveFile = {
       schemaVersion: SAVE_SCHEMA_VERSION,
-      savedAt: Date.now(),
+      savedAt: this.clock.now(),
       log,
     };
-    await this.storage.write(SAVE_KEY, JSON.stringify(file));
+    return JSON.stringify(file);
+  }
+
+  /**
+   * Whatever is in storage, uninterpreted.
+   *
+   * Exists for the refusal path: a save this build cannot read is precisely the
+   * one worth handing back intact, and parsing it is what failed.
+   */
+  async readRaw(): Promise<string | null> {
+    return this.storage.read(SAVE_KEY);
   }
 
   async load(): Promise<LoadOutcome> {

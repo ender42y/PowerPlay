@@ -69,6 +69,19 @@ export class GameStore {
     this.world.set(createPhase0State(galaxySeed));
   }
 
+  /**
+   * Publish a world derived elsewhere — in practice, one `replay` has just
+   * rebuilt from a save (ADR-0001).
+   *
+   * This is the one way state may arrive without an action having produced it,
+   * which is exactly why it is named for what it is. `Session` owns the log that
+   * justifies the state handed in here; nothing else should be calling it.
+   */
+  restore(state: GameState): void {
+    this.error.set(null);
+    this.world.set(state);
+  }
+
   advanceTicks(ticks: number): void {
     if (ticks <= 0) return;
     this.commit((draft) => advanceTicks(draft, this.ruleset, ticks));
@@ -80,12 +93,22 @@ export class GameStore {
     this.commit((draft) => advanceBy(draft, this.ruleset, elapsedMs));
   }
 
-  commission(request: CommissionRequest): void {
+  /**
+   * Commission a Build, reporting whether the rules allowed it.
+   *
+   * The refusal still lands in `lastError` for the Architect to read, but the
+   * answer is returned as well: `Session` must not write a rejected commission
+   * into the action log, and a log entry for a Build that never existed would
+   * replay into a different world than the one on screen.
+   */
+  commission(request: CommissionRequest): boolean {
     try {
       this.commit((draft) => commissionBuild(draft, this.ruleset, request));
       this.error.set(null);
+      return true;
     } catch (cause) {
       this.error.set(messageOf(cause));
+      return false;
     }
   }
 

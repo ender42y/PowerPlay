@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PHASE_0_RULESET } from '@powerplay/engine';
 import { GameStore } from '../state/game-store';
 import { Bench } from './bench';
 
@@ -46,7 +47,10 @@ describe('Bench', () => {
 
   it('opens on the fixture at tick zero', () => {
     expect(host().textContent).toContain('Bench');
-    expect(host().textContent).toContain('phase0-1');
+    // Which ruleset is in force has to be on screen — it is the boundary a save
+    // cannot cross (ADR-0003) — but pinning the literal here only breaks the
+    // Bench every time the balance moves.
+    expect(host().textContent).toContain(PHASE_0_RULESET.version);
     expect(store.tick()).toBe(0);
   });
 

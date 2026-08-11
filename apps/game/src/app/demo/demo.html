@@ -1,0 +1,161 @@
+@if (session.status() === 'refused') {
+  <section class="refused">
+    <h1>PowerPlay</h1>
+    <h2>This save cannot be opened</h2>
+    <p class="reason">{{ session.problem() }}</p>
+    <p>
+      Nothing has been overwritten. Export it first — a later build may be able to read it, and it
+      is the only copy.
+    </p>
+    <div class="actions">
+      <button type="button" class="primary" (click)="exportSave()">Export the save</button>
+      <button type="button" class="danger" (click)="startOver()">
+        Discard it and start a new game
+      </button>
+    </div>
+  </section>
+} @else if (session.status() === 'ready') {
+  <header class="topbar">
+    <div>
+      <h1>PowerPlay</h1>
+      <p class="sub">Phase 0b Demo — real time, one System cluster</p>
+    </div>
+    <dl class="clock">
+      <div>
+        <dt>Elapsed</dt>
+        <dd>{{ elapsed() }}</dd>
+      </div>
+      <div>
+        <dt>Credits</dt>
+        <dd>{{ credits() }}</dd>
+      </div>
+    </dl>
+  </header>
+
+  @if (homecoming(); as back) {
+    <section class="homecoming">
+      <h2>While you were away</h2>
+      <p>
+        Away {{ back.away }}.
+        @if (back.wasClamped) {
+          <strong>Progress accrued for {{ back.accrued }}</strong>
+          — the offline window is two weeks, so a longer absence lands the same as one.
+        }
+      </p>
+      <p class="tally">
+        {{ back.credits }} banked from Overflow ·
+        {{ back.completed }} {{ back.completed === 1 ? 'Build' : 'Builds' }} completed
+      </p>
+    </section>
+  }
+
+  @if (session.saveProblem(); as trouble) {
+    <p class="save-warning" role="alert">
+      Your progress is not being saved: {{ trouble }} Export the save to keep it.
+      <button type="button" (click)="exportSave()">Export</button>
+    </p>
+  }
+
+  <section class="panel">
+    <h2>The Network</h2>
+    <div class="systems">
+      @for (row of systemRows(); track row.system.id) {
+        <article class="system">
+          <h3>
+            {{ row.system.name }}
+            <span class="slots">{{ row.used }}/{{ row.system.buildSlots }} Slots</span>
+          </h3>
+          <table>
+            <tbody>
+              @for (item of row.stock; track item.name) {
+                <tr>
+                  <th scope="row">{{ item.name }}</th>
+                  <td class="meter">
+                    <div class="bar"><span [style.width.%]="item.percent"></span></div>
+                  </td>
+                  <td class="num" [class.at-cap]="item.atCap">{{ item.stock }} / {{ item.cap }}</td>
+                  <td class="num rate">+{{ item.production }}/m</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Commission a Build</h2>
+    <div class="controls">
+      <label>
+        System
+        <select [value]="selectedSystemId()" (change)="onSystem($any($event.target).value)">
+          @for (system of store.systems(); track system.id) {
+            <option [value]="system.id">{{ system.name }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Build
+        <select [value]="selectedTypeId()" (change)="onType($any($event.target).value)">
+          @for (type of buildTypes; track type.id) {
+            <option [value]="type.id">{{ type.name }}</option>
+          }
+        </select>
+      </label>
+      <p class="best-case">
+        Best case <strong>{{ bestCase() }}</strong>
+        <span class="note">if nothing holds it back</span>
+      </p>
+      <button type="button" class="primary" [disabled]="!canCommission()" (click)="commission()">
+        Commission
+      </button>
+    </div>
+
+    @if (problem(); as why) {
+      <p class="problem">{{ why }}</p>
+    }
+
+    <app-forecast-view [forecast]="preview().forecast" [heading]="previewHeading()" />
+  </section>
+
+  @if (inFlight().length > 0) {
+    <section class="panel">
+      <h2>Under construction</h2>
+      @for (entry of inFlight(); track entry.build.id) {
+        <article class="build">
+          <h3>
+            {{ entry.heading }}
+            <span class="tier tier-{{ entry.tierKey }}">{{ entry.tier }}</span>
+          </h3>
+          <div class="bar progress"><span [style.width.%]="entry.progress"></span></div>
+          <app-forecast-view [forecast]="entry.forecast" heading="Forecast from here" />
+        </article>
+      }
+    </section>
+  }
+
+  @if (completed().length > 0) {
+    <section class="panel">
+      <h2>Completed</h2>
+      <ul class="completed">
+        @for (entry of completed(); track $index) {
+          <li>
+            <span>{{ entry.heading }}</span>
+            <span class="num">{{ entry.took }} · {{ entry.spent }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <footer>
+    <button type="button" (click)="exportSave()">Export save</button>
+    <p class="note">
+      Your save is a log of what you did and when you came back. Sending it back is the whole
+      measurement — there is no tracking here.
+    </p>
+  </footer>
+} @else {
+  <p class="loading">Opening your Network…</p>
+}

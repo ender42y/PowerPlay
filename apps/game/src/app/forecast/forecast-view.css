@@ -1,8 +1,5 @@
-/* The three tiers keep one colour everywhere in the Bench: deeper is worse. */
+/* Tier colours come from styles.css — one meaning per colour, everywhere. */
 :host {
-  --local: #2f9e5e;
-  --network: #c68a1c;
-  --market: #c0392b;
   display: block;
 }
 

@@ -1,1 +1,13 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * The Sourcing Cascade keeps one colour per tier everywhere it is drawn —
+ * Bench, Demo and Forecast alike — because the tiers are a vocabulary
+ * (CONTEXT.md) and deeper is always worse. Defined once here rather than in
+ * each component, so a tier cannot mean green on one screen and amber on the
+ * next; custom properties inherit through the shadow boundary, so components
+ * only ever reference them.
+ */
+:root {
+  --local: #2f9e5e;
+  --network: #c68a1c;
+  --market: #c0392b;
+}

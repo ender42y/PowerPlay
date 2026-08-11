@@ -1,0 +1,356 @@
+/*
+ * The Demo is not the Bench: a friend is looking at this, and the screen has to
+ * survive being opened on a phone. Still restrained — Phase 0 has no art, and
+ * ROADMAP puts the star map and the real screens in Phase 1.
+ */
+:host {
+  --ink: #1c1f24;
+  --muted: #6b7280;
+  --line: #e2e5ea;
+  display: block;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+  color: var(--ink);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.6rem;
+}
+
+.clock {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.clock dt {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.clock dd {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The homecoming is the moment Phase 0b is testing, so it leads. */
+.homecoming {
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--local);
+  background: #f1f8f3;
+}
+
+.homecoming h2 {
+  margin: 0 0 0.3rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #2b6a45;
+}
+
+.homecoming p {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+}
+
+.tally {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.save-warning {
+  margin-top: 1rem;
+  padding: 0.5rem 0.7rem;
+  background: #fdf0ee;
+  border-left: 3px solid var(--market);
+  font-size: 0.85rem;
+}
+
+.save-warning button {
+  margin-left: 0.5rem;
+}
+
+.panel {
+  margin-top: 1.5rem;
+}
+
+h2 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #444;
+  margin: 0 0 0.6rem;
+}
+
+h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.systems {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem;
+}
+
+.system {
+  border: 1px solid var(--line);
+  padding: 0.7rem;
+}
+
+.slots {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.25rem 0.3rem;
+  vertical-align: middle;
+}
+
+th[scope='row'] {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rate {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.at-cap {
+  color: var(--local);
+  font-weight: 600;
+}
+
+.meter {
+  width: 40%;
+}
+
+.bar {
+  display: block;
+  height: 0.5rem;
+  background: #eef0f3;
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--local);
+}
+
+.progress {
+  height: 0.65rem;
+  margin-bottom: 0.5rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+select {
+  font: inherit;
+  font-size: 0.9rem;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ink);
+  padding: 0.3rem;
+  border: 1px solid #c8ccd3;
+  background: #fff;
+}
+
+.best-case {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.best-case .note {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #c8ccd3;
+  background: #f6f7f9;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #eceef2;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+  background: #2c313a;
+}
+
+.danger {
+  border-color: var(--market);
+  color: var(--market);
+  background: #fff;
+}
+
+.problem {
+  margin: 0 0 0.6rem;
+  padding: 0.4rem 0.5rem;
+  background: #fdf6ec;
+  border-left: 3px solid var(--network);
+  font-size: 0.85rem;
+}
+
+.build {
+  margin-bottom: 1rem;
+}
+
+.tier {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.tier-local {
+  color: var(--local);
+}
+.tier-network {
+  color: var(--network);
+}
+.tier-market {
+  color: var(--market);
+}
+.tier-none {
+  color: var(--muted);
+}
+
+.completed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.completed li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--line);
+}
+
+footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.note {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+  max-width: 40rem;
+}
+
+.refused {
+  max-width: 34rem;
+  margin: 3rem auto;
+}
+
+.refused h2 {
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--market);
+  margin-top: 1rem;
+}
+
+.reason {
+  padding: 0.5rem 0.7rem;
+  background: #fdf0ee;
+  border-left: 3px solid var(--market);
+  font-size: 0.88rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.loading {
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 3rem;
+  text-align: center;
+}
