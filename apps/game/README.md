@@ -18,6 +18,15 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files — including changes to `packages/engine`, whose TypeScript source is consumed directly through the workspace symlink (ADR-0001).
 
+Two screens live here:
+
+| Route | What it is |
+|---|---|
+| `/bench` | The Phase 0a Bench — time-warp, fixture loader, raw state. Dev-only, ugly on purpose, and **absent from production builds by construction**. |
+| `/demo` | The Phase 0b Demo — real wall-clock time, persistence, export save. This is what a production build serves at `/`. See [docs/phase-0b-demo.md](../../docs/phase-0b-demo.md). |
+
+The Demo runs on real time and has no way to skip it, which is deliberate: the wait is the thing being measured. Use the Bench when you need to see an outcome now.
+
 > **`ng serve` only works from `apps/game`.** `angular.json` lives here, not at the repo root, so
 > running `ng` commands from the root fails with *"This command is not available when running the
 > Angular CLI outside a workspace."* That is the expected layout, not a broken install — use

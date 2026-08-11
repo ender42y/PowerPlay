@@ -49,8 +49,10 @@ describe('applyProduction', () => {
   });
 
   // Pinned to the literal price rather than derived from the factor, so moving
-  // the Overflow balance fails here loudly instead of passing vacuously.
-  it('sells Overflow at the galactic average, which is where Phase 0 has it set', () => {
+  // the Overflow balance fails here loudly instead of passing vacuously. It has
+  // done that once already: this read `12 * metalsPrice` while Overflow sold at
+  // parity, and the Demo's balance decision brought it here.
+  it('sells Overflow at a tenth of the galactic average, which is where Phase 0 has it set', () => {
     const state = createPhase0State();
     systemById(state, HOME).stock.metals = metalsCap;
     const before = state.credits;
@@ -58,7 +60,7 @@ describe('applyProduction', () => {
     applyProduction(state, ruleset);
 
     // A full System produces 12 Metals with nowhere to put them.
-    expect(state.credits - before).toBe(12 * metalsPrice);
+    expect(state.credits - before).toBeCloseTo(12 * metalsPrice * 0.1, 6);
   });
 
   it('takes the Overflow price from the ruleset, so absence can be priced', () => {
@@ -109,7 +111,7 @@ describe('applyProduction', () => {
     applyProduction(state, ruleset);
 
     expect(systemById(state, HOME).stock.metals).toBe(metalsCap);
-    expect(state.credits - before).toBe(7 * metalsPrice);
+    expect(state.credits - before).toBeCloseTo(7 * metalsPrice * 0.1, 6);
   });
 
   it('reports what each System overflowed, so the Bench can show where Credits came from', () => {

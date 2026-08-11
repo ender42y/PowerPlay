@@ -11,7 +11,7 @@ const TWO_WEEKS_MS = 14 * 24 * 60 * MINUTE_MS;
  * makes a checkpoint boundary (ADR-0003).
  */
 export const PHASE_0_RULESET: Ruleset = {
-  version: 'phase0-1',
+  version: 'phase0-2',
   tickMs: MINUTE_MS,
   offlineClampMs: TWO_WEEKS_MS,
 
@@ -63,13 +63,23 @@ export const PHASE_0_RULESET: Ruleset = {
     priceFactor: 1.6,
   },
 
-  // Deliberately 1.0, which is what Overflow already fetched — introducing the
-  // lever is not the same act as pulling it, and at 1.0 every existing action
-  // log replays to the identical state, so no version bump and no checkpoint
-  // (ADR-0003). The balance decision this exists for is still open; see
-  // docs/phase-0-findings.md and `npm run scenarios` for what each value buys.
+  // A tenth of the galactic average, chosen for the Demo (2026-08-11).
+  //
+  // At parity a fortnight of absence bought 31.6 Orbital Yards, against roughly
+  // half a day for an Architect who actually supplies one — absence was the
+  // better strategy by an order of magnitude. At 0.10 the same fortnight buys
+  // 3.2, or one Yard per 4.4 days, so Overflow still pays and playing still wins.
+  //
+  // The clamp was not the lever (ADR-0006) and the buy price could not carry it
+  // alone: closing the same gap from that side needed openMarket.priceFactor at
+  // 50.5x, which would price the Open Market out of the supply role it exists
+  // for. `npm run scenarios` re-derives all of this. See docs/phase-0-findings.md.
+  //
+  // This is provisional in the sense that v1's real brake is Development Level's
+  // cap curve, which is not in this fixture — but the Demo cannot ship without a
+  // number, because `replay` refuses a log from another ruleset version.
   overflow: {
-    priceFactor: 1,
+    priceFactor: 0.1,
   },
 };
 

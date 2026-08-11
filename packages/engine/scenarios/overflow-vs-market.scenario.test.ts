@@ -65,21 +65,30 @@ describe('two weeks of untouched Overflow', () => {
       ),
     );
 
-    // Locked in as a regression guard, not as a claim that this is balanced.
-    expect(Math.round(earned)).toBe(3_299_280);
+    // Locked in as a regression guard. It was 3,299,280 while Overflow sold at
+    // parity; the Demo's balance decision divided it by ten.
+    expect(Math.round(earned)).toBe(329_928);
 
     const yard = affordability.find((entry) => entry.type.id === 'orbital-yard');
+
+    // The two halves of the decision, as an assertion rather than a claim.
+    // Absence must still pay — an idle game whose idling earns nothing has
+    // removed the reason to come back. It must not pay like *playing*, though:
+    // an Architect who supplies an Orbital Yard has one inside a day, so buying
+    // one outright every 4-odd days has to stay the worse deal.
     expect(yard?.buys).toBeGreaterThan(1);
+    expect(yard?.buys).toBeLessThan(10);
 
     console.log(
       [
         '',
-        'VERDICT: absence is currently a strategy. A fortnight away buys tens of',
-        'Orbital Yards outright, so the supply game can be skipped by leaving.',
-        'This fixture reaches every Stock cap inside 32 hours and then prints',
-        'Credits unopposed for the rest of the fortnight: the clamp bounds the',
-        'window, and nothing bounds the rate inside it. Which of the two prices',
-        'to move is the open decision — see the sweep below.',
+        'VERDICT: absence pays, and playing pays better. A fortnight away buys',
+        `${round(yard?.buys ?? 0)} Orbital Yards — one per ${round(14 / (yard?.buys ?? 1))} days — against roughly half a`,
+        'day for an Architect who actually supplies one. At parity this figure',
+        'was 31.6x and absence was the dominant strategy; overflow.priceFactor',
+        'is now 0.10 (ruleset phase0-2). The clamp still bounds the window and',
+        'nothing bounds the rate inside it — the sell price is what bounds the',
+        'rate. See the sweep below for what the alternatives cost.',
         '',
       ].join('\n'),
     );
